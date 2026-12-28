@@ -18,6 +18,7 @@ Pilote en cours : Duel pour la Terre du Milieu. Ensuite : Horreur à Arkham 3e �
 - `npm run dev` : serveur local (le site répond sous `/laguildedesjoueurs/`).
 - `npm run build` : doit passer avant toute proposition de commit. Une donnée YAML invalide casse le build, c'est voulu.
 - `npm run preview` : vérifier le build servi sous le préfixe, comme sur GitHub Pages.
+- `npm test` : logique pure et données (`node --test` sur `tests/`).
 
 Node 22.12 minimum.
 
@@ -25,13 +26,17 @@ Node 22.12 minimum.
 
 - **Contenu** : `src/content/jeux/<slug>/`
   - `jeu.yaml` : fiche du jeu, avec `modules` qui donne l'ordre de la navigation.
+    `stockage: partie` pour un jeu dont les modules se lisent entre eux ; `publie: false` pour valider un jeu sans le publier (ex. `exemples/`).
   - `<module>.yaml` : un fichier par module, typé par son champ `type`.
-- **Schémas** : `src/content.config.ts`. Deux collections, `jeux` et `modules`. `modules` est une union discriminée sur `type` : mise-en-place, tour, victoire, effets, erreurs, animateur.
+- **Schémas** : `src/content.config.ts`. Deux collections, `jeux` et `modules`. `modules` est une union discriminée sur `type` : mise-en-place, tour, victoire, effets, commerce, erreurs, animateur.
+  - Tous les objets sont stricts (`z.strictObject`) : un champ inconnu casse le build. Les références croisées sont vérifiées par `src/lib/coherence.ts`.
+  - Types de suivi et contrôles faits au build : `docs/architecture-types-de-suivi.md`.
   - Ajouter un type de module = ajouter un membre à l'union, puis un composant dans `src/components/modules/`.
 - **Données** : jamais codées en dur dans les scripts ou les composants. Tout texte de jeu vit dans le YAML.
 - **Liens internes** : toujours via `url()` de `src/lib/url.ts`. Jamais de chemin absolu en dur commençant par `/` : le site est servi sous `/laguildedesjoueurs/`, avec `trailingSlash: 'always'`.
 - **Modules d'un jeu** : `modulesDuJeu(slug)` de `src/lib/jeux.ts`. Il échoue au build si `jeu.yaml` cite un fichier absent.
-- **Îlots interactifs** : vanilla JS dans `src/scripts/`, chargés par des balises `<script>` dans les composants `.astro`. Pas de framework client (ni React, ni Preact…).
+- **Îlots interactifs** : vanilla JS dans `src/scripts/ilots/` (plus `src/scripts/suivi.js`, l'îlot des compteurs), chargés par des balises `<script>` dans les composants `.astro`. Pas de framework client (ni React, ni Preact…).
+  - La logique de jeu vit dans `src/scripts/logique/` (fonctions pures, testées) ; l'état partagé entre îlots dans `src/scripts/partie.js`.
   - Modules réutilisables entre jeux : onglets, compteurs et pistes de victoire, flashcards à répétition espacée.
 - **Thème** : un fichier `src/styles/themes/<theme>.css` par jeu, qui ne définit que des tokens CSS (couleurs, typographies). Structure et composants communs dans `src/styles/base.css`.
 - **État local** : localStorage toujours entouré de try/catch, avec un rendu correct si le stockage est vide ou indisponible.
