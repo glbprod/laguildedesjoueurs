@@ -138,12 +138,3 @@ découpage de la piste, exemples du livret). Les tests de données lisent les YA
 - **Le PWA** : l'approche (`workbox-build`) reste à valider.
 - **Les données de Duel pour la Terre du Milieu** : ses modules n'ont pas migré vers les
   nouveaux types ; l'idée est consignée plus haut, à discuter.
-
-## Lignes proposées pour le CLAUDE.md (non appliquées)
-
-- Schémas : tous stricts (`z.strictObject`). Un champ inconnu casse le build.
-- `jeu.yaml` : `stockage: partie` pour un jeu dont les modules se lisent entre eux ;
-  `publie: false` pour valider un jeu sans le publier.
-- Commandes : `npm test` (logique pure et données, `node --test`).
-- Architecture : la logique de jeu vit dans `src/scripts/logique/` (fonctions pures, testées) ;
-  les îlots dans `src/scripts/ilots/` ; l'état partagé dans `src/scripts/partie.js`.
